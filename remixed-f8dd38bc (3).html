@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración Segura de Medicamentos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #080f1a;
+    --teal: #00e5d4;
+    --teal-light: #00ffee;
+    --amber: #ffbb33;
+    --rose: #ff4d6a;
+    --mint: #d0f5f2;
+    --white: #ffffff;
+    --gray: #ffffff;
+    --card-bg: rgba(255,255,255,0.06);
+    --border: rgba(0,229,212,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,180,166,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,166,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(8,15,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 800;
+    color: var(--teal);
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .nav-logo span { color: var(--white); }
+  .nav-dots {
+    display: flex; gap: .5rem;
+  }
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+    cursor: pointer; transition: all .3s;
+    border: none;
+  }
+  .nav-dot.active { background: var(--teal); transform: scale(1.4); }
+  .nav-dot:hover { background: var(--teal-light); }
+
+  /* ─── SLIDES CONTAINER ─── */
+  .slides-wrapper {
+    position: relative; z-index: 1;
+    padding-top: 70px;
+  }
+
+  .slide {
+    display: none;
+    min-height: calc(100vh - 70px);
+    padding: 3rem 2.5rem 5rem;
+    animation: fadeSlide .5s ease;
+  }
+  .slide.active { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── HERO / SLIDE 1 ─── */
+  .hero {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center;
+    min-height: calc(100vh - 70px);
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(0,180,166,0.12);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: .35rem 1rem;
+    font-size: .78rem; font-weight: 500; letter-spacing: .08em;
+    color: var(--teal); text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.05;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    font-size: 1.1rem; color: #ffffff;
+    max-width: 560px; line-height: 1.65;
+    margin-bottom: 2.8rem;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: .6rem;
+    background: var(--teal);
+    color: var(--navy);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: .95rem;
+    padding: .9rem 2.2rem; border-radius: 100px;
+    border: none; cursor: pointer;
+    transition: all .3s;
+    text-decoration: none;
+  }
+  .btn-primary:hover {
+    background: var(--teal-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,180,166,0.35);
+  }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: .6rem;
+    background: transparent;
+    color: var(--teal);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: .9rem;
+    padding: .85rem 2rem; border-radius: 100px;
+    border: 1.5px solid var(--border);
+    cursor: pointer; transition: all .3s;
+    text-decoration: none; margin-left: 1rem;
+  }
+  .btn-secondary:hover {
+    border-color: var(--teal);
+    background: rgba(0,180,166,0.06);
+  }
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3.5rem;
+    padding-top: 2.5rem; border-top: 1px solid var(--border);
+  }
+  .stat { text-align: center; }
+  .stat-n {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    color: var(--teal);
+  }
+  .stat-l { font-size: .8rem; color: #ffffff; margin-top: .15rem; }
+
+  /* ─── SECTION TITLES ─── */
+  .section-tag {
+    display: inline-block;
+    font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--teal);
+    border-left: 3px solid var(--teal);
+    padding-left: .7rem; margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800; line-height: 1.1;
+    margin-bottom: .6rem;
+  }
+  .section-sub {
+    color: #ffffff; font-size: 1rem; max-width: 580px;
+    line-height: 1.65; margin-bottom: 2.5rem;
+  }
+
+  /* ─── CARDS GRID ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem; margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.6rem;
+    transition: all .3s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--teal); }
+  .card:hover::before { opacity: 1; }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(0,180,166,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1.05rem;
+    margin-bottom: .5rem;
+  }
+  .card p { font-size: .88rem; color: #ffffff; line-height: 1.6; }
+
+  /* ─── THE 10 RIGHTS TABLE ─── */
+  .rights-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+  .right-item {
+    display: flex; align-items: flex-start; gap: .9rem;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.2rem 1.4rem;
+    transition: all .3s;
+  }
+  .right-item:hover {
+    border-color: var(--amber);
+    background: rgba(245,166,35,0.05);
+  }
+  .right-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+    color: var(--amber); line-height: 1; min-width: 36px;
+  }
+  .right-text { font-size: .9rem; line-height: 1.55; }
+  .right-text strong {
+    display: block; color: var(--white);
+    font-weight: 600; margin-bottom: .2rem;
+  }
+  .right-text span { color: #ffffff; font-size: .83rem; }
+
+  /* ─── ACCORDION ─── */
+  .accordion { display: flex; flex-direction: column; gap: .6rem; }
+  .acc-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: border-color .3s;
+  }
+  .acc-item.open { border-color: var(--teal); }
+  .acc-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    cursor: pointer; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: .97rem;
+    gap: 1rem;
+  }
+  .acc-header span { flex: 1; }
+  .acc-arrow {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(0,180,166,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; transition: transform .3s;
+    flex-shrink: 0;
+  }
+  .acc-item.open .acc-arrow { transform: rotate(180deg); background: var(--teal); }
+  .acc-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height .4s ease, padding .3s;
+    font-size: .88rem; color: #ffffff; line-height: 1.7;
+  }
+  .acc-item.open .acc-body { max-height: 400px; }
+  .acc-body-inner { padding: 0 1.4rem 1.3rem; }
+  .acc-body ul { padding-left: 1.2rem; }
+  .acc-body li { margin-bottom: .4rem; }
+
+  /* ─── RESOURCES / LINKS ─── */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .resource-card {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.3rem 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all .3s;
+  }
+  .resource-card:hover {
+    border-color: var(--teal);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+  }
+  .resource-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .res-who { background: rgba(0,180,166,0.12); }
+  .res-ismp { background: rgba(245,166,35,0.12); }
+  .res-meds { background: rgba(232,68,90,0.12); }
+  .res-joint { background: rgba(120,100,255,0.12); }
+  .res-minsa { background: rgba(0,200,100,0.12); }
+  .res-paho { background: rgba(0,140,220,0.12); }
+
+  .resource-info { flex: 1; }
+  .resource-info h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: .95rem;
+    margin-bottom: .25rem;
+  }
+  .resource-info p { font-size: .8rem; color: #ffffff; line-height: 1.5; }
+  .resource-tag {
+    display: inline-block; margin-top: .5rem;
+    font-size: .7rem; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--teal);
+    background: rgba(0,180,166,0.1);
+    padding: .2rem .6rem; border-radius: 100px;
+  }
+
+  /* ─── QUIZ ─── */
+  #quiz-section { max-width: 780px; margin: 0 auto; }
+  .quiz-progress {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .quiz-bar-bg {
+    flex: 1; height: 6px; border-radius: 100px;
+    background: rgba(255,255,255,0.08);
+  }
+  .quiz-bar-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    transition: width .5s ease;
+  }
+  .quiz-count { font-size: .8rem; color: #ffffff; white-space: nowrap; }
+
+  .question-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+    margin-bottom: 1rem;
+  }
+  .q-number {
+    font-size: .75rem; color: var(--teal);
+    font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; margin-bottom: .8rem;
+  }
+  .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem; font-weight: 700;
+    line-height: 1.45; margin-bottom: 1.5rem;
+  }
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex; align-items: center; gap: 1rem;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 1rem 1.2rem;
+    cursor: pointer; transition: all .25s;
+    font-size: .92rem; text-align: left; color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: rgba(0,180,166,0.07);
+  }
+  .option-btn.correct {
+    border-color: var(--teal);
+    background: rgba(0,180,166,0.15);
+  }
+  .option-btn.wrong {
+    border-color: var(--rose);
+    background: rgba(232,68,90,0.1);
+  }
+  .option-letter {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .85rem; flex-shrink: 0;
+  }
+  .option-btn.correct .option-letter { background: var(--teal); color: var(--navy); }
+  .option-btn.wrong .option-letter { background: var(--rose); color: #fff; }
+
+  .feedback-box {
+    border-radius: 14px; padding: 1rem 1.3rem;
+    font-size: .88rem; line-height: 1.6;
+    margin-top: 1rem; display: none;
+  }
+  .feedback-box.correct-fb {
+    background: rgba(0,180,166,0.1);
+    border: 1px solid rgba(0,180,166,0.3);
+    display: block;
+  }
+  .feedback-box.wrong-fb {
+    background: rgba(232,68,90,0.08);
+    border: 1px solid rgba(232,68,90,0.25);
+    display: block;
+  }
+  .feedback-title { font-weight: 700; margin-bottom: .3rem; }
+
+  .quiz-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1.5rem;
+  }
+
+  /* ─── RESULTS ─── */
+  #quiz-results {
+    display: none; text-align: center;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 24px; padding: 3rem 2rem;
+    max-width: 520px; margin: 0 auto;
+  }
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .result-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem; font-weight: 800;
+    color: var(--teal); line-height: 1;
+  }
+  .result-label { color: #ffffff; font-size: 1rem; margin: .5rem 0 1.5rem; }
+  .result-msg {
+    font-size: .95rem; color: #ffffff;
+    line-height: 1.65; max-width: 360px; margin: 0 auto 2rem;
+  }
+  .result-stars { font-size: 1.8rem; margin-bottom: .5rem; letter-spacing: .2rem; }
+
+  /* ─── BOTTOM NAV ─── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    padding: 1rem;
+    background: rgba(8,15,26,0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+  .bnav-btn {
+    display: flex; align-items: center; gap: .5rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: #ffffff;
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: .8rem;
+    padding: .6rem 1.2rem; border-radius: 100px;
+    cursor: pointer; transition: all .3s;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .bnav-btn:hover:not(:disabled) {
+    border-color: var(--teal); color: var(--teal);
+    background: rgba(0,180,166,0.06);
+  }
+  .bnav-btn:disabled { opacity: .3; cursor: not-allowed; }
+  .bnav-btn.next-btn {
+    background: var(--teal); border-color: var(--teal);
+    color: var(--navy);
+  }
+  .bnav-btn.next-btn:hover { background: var(--teal-light); }
+
+  .slide-indicator {
+    font-size: .75rem; color: #ffffff;
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    min-width: 70px; text-align: center;
+  }
+
+  /* ─── PILLS & BADGES ─── */
+  .pill {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .75rem; font-weight: 600; letter-spacing: .04em;
+    padding: .3rem .8rem; border-radius: 100px;
+  }
+  .pill-teal { background: rgba(0,180,166,0.12); color: var(--teal); }
+  .pill-amber { background: rgba(245,166,35,0.12); color: var(--amber); }
+  .pill-rose { background: rgba(232,68,90,0.12); color: var(--rose); }
+
+  /* Alert row */
+  .alert-row {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: rgba(232,68,90,0.08);
+    border: 1px solid rgba(232,68,90,0.22);
+    border-radius: 14px; padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+  }
+  .alert-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .alert-text { font-size: .88rem; line-height: 1.6; color: #ffffff; }
+  .alert-text strong { color: var(--white); display: block; margin-bottom: .2rem; }
+
+  /* Step list */
+  .steps { display: flex; flex-direction: column; gap: .8rem; }
+  .step {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1rem 1.3rem;
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--teal); color: var(--navy);
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: .9rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-body { flex: 1; }
+  .step-body strong { font-weight: 600; display: block; margin-bottom: .2rem; }
+  .step-body span { font-size: .85rem; color: #ffffff; line-height: 1.55; }
+
+  /* Two-col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .hero-stats { flex-direction: column; gap: 1.2rem; }
+  }
+
+  /* Scrollable content */
+  .scroll-area { overflow-y: auto; max-height: calc(100vh - 180px); padding-right: .5rem; }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">💊 <span>MedSegura</span></div>
+  <div style="font-family:'DM Sans',sans-serif; font-size:.78rem; color:#ffffff; letter-spacing:.04em; display:flex; align-items:center; gap:.4rem;"><span style="color:var(--teal)">✦</span> Angie Dayana Fuentes Varón</div>
+  <div class="nav-dots" id="navDots"></div>
+</nav>
+
+<div class="slides-wrapper">
+
+  <!-- ─── SLIDE 1: HERO ─── -->
+  <div class="slide active" id="slide-0">
+    <div class="hero">
+      <div class="hero-badge">🏥 Capacitación Enfermería · 2025</div>
+      <h1>Administración <em>Segura</em><br>de Medicamentos</h1>
+      <p class="hero-sub">Guía interactiva basada en estándares internacionales OMS, ISMP y Joint Commission. Protege a tus pacientes con conocimiento actualizado y práctica reflexiva.</p>
+      <div>
+        <button class="btn-primary" onclick="goSlide(1)">Comenzar ›</button>
+        <button class="btn-secondary" onclick="goSlide(6)">🎮 Ir al Quiz</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-n">10</div>
+          <div class="stat-l">Correctos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">5M+</div>
+          <div class="stat-l">Pacientes afectados/año*</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">50%</div>
+          <div class="stat-l">Errores prevenibles</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n">7</div>
+          <div class="stat-l">Módulos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 2: LOS 10 CORRECTOS ─── -->
+  <div class="slide" id="slide-1">
+    <div class="section-tag">Módulo 1</div>
+    <h2 class="section-title">Los 10 Correctos</h2>
+    <p class="section-sub">La lista de verificación fundamental antes de administrar cualquier medicamento. Cada "correcto" es una barrera de seguridad.</p>
+    <div class="rights-list">
+      <div class="right-item"><div class="right-num">01</div><div class="right-text"><strong>Paciente correcto</strong><span>Verificar con al menos dos identificadores (nombre + fecha de nacimiento o número de historia)</span></div></div>
+      <div class="right-item"><div class="right-num">02</div><div class="right-text"><strong>Medicamento correcto</strong><span>Leer la etiqueta tres veces: al tomarlo, al prepararlo y al administrarlo</span></div></div>
+      <div class="right-item"><div class="right-num">03</div><div class="right-text"><strong>Dosis correcta</strong><span>Calcular y verificar. Ante duda, consultar con farmacia antes de proceder</span></div></div>
+      <div class="right-item"><div class="right-num">04</div><div class="right-text"><strong>Vía correcta</strong><span>IV, IM, SC, VO, SNG — cada vía tiene implicaciones de absorción y seguridad distintas</span></div></div>
+      <div class="right-item"><div class="right-num">05</div><div class="right-text"><strong>Hora correcta</strong><span>Respetar los intervalos terapéuticos; los márgenes de 30 min aplican para la mayoría, pero no para todos</span></div></div>
+      <div class="right-item"><div class="right-num">06</div><div class="right-text"><strong>Registro correcto</strong><span>Documentar inmediatamente después de la administración, nunca antes</span></div></div>
+      <div class="right-item"><div class="right-num">07</div><div class="right-text"><strong>Razón/indicación correcta</strong><span>Conocer el propósito clínico del medicamento para detectar posibles errores de prescripción</span></div></div>
+      <div class="right-item"><div class="right-num">08</div><div class="right-text"><strong>Forma farmacéutica correcta</strong><span>Tableta vs. cápsula, solución vs. suspensión — no son intercambiables en muchos casos</span></div></div>
+      <div class="right-item"><div class="right-num">09</div><div class="right-text"><strong>Respuesta correcta</strong><span>Evaluar y registrar el efecto esperado y cualquier reacción adversa</span></div></div>
+      <div class="right-item"><div class="right-num">10</div><div class="right-text"><strong>Educación correcta</strong><span>Informar al paciente/familia sobre el medicamento, su propósito y posibles efectos</span></div></div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 3: MEDICAMENTOS DE ALTO RIESGO ─── -->
+  <div class="slide" id="slide-2">
+    <div class="section-tag">Módulo 2</div>
+    <h2 class="section-title">Medicamentos de Alto Riesgo</h2>
+    <p class="section-sub">Son aquellos que tienen una probabilidad mayor de causar daño grave o letal cuando se usan de forma incorrecta, aunque el error sea frecuente o no.</p>
+    <div class="scroll-area">
+      <div class="cards-grid" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-icon">⚠️</div>
+          <h3>LASA — Look-Alike/Sound-Alike</h3>
+          <p>Medicamentos que se parecen o suenan similar. Ej: <em>HidrALAZINa</em> vs <em>HidrOXIzina</em>. Se usa escritura diferenciada (Tall Man Letters) para reducir confusión.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🩸</div>
+          <h3>Anticoagulantes</h3>
+          <p>Heparina, warfarina, enoxaparina. Requieren monitoreo de PT/INR/aPTT. Doble verificación obligatoria antes de administrar.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💉</div>
+          <h3>Insulinas</h3>
+          <p>Confusión entre tipos (rápida/NPH/glargina) puede ser fatal. Nunca abreviar "UI" como "U" — puede leerse como cero.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💊</div>
+          <h3>Opioides</h3>
+          <p>Morfina, fentanilo, oxicodona. Riesgo de depresión respiratoria. Tener naloxona disponible. Cuidado con equivalencias entre opioides.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Electrolitos concentrados</h3>
+          <p>KCl IV, NaCl hipertónico, sulfato de magnesio. NUNCA administrar KCl IV directo sin diluir. Riesgo de paro cardíaco.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧠</div>
+          <h3>Sedantes / BZD</h3>
+          <p>Midazolam, lorazepam, propofol. Monitoreo continuo de nivel de sedación (RASS). Riesgo acumulativo en UCI.</p>
+        </div>
+      </div>
+      <div class="alert-row">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-text"><strong>Doble verificación independiente</strong>Para medicamentos de alto riesgo, dos enfermeras/os deben verificar de forma independiente dosis, dilución, vía y velocidad de infusión. NO se trata de una revisión conjunta, sino separada.</div>
+      </div>
+      <div class="alert-row">
+        <div class="alert-icon">🏷️</div>
+        <div class="alert-text"><strong>Etiquetado de jeringas en UCI</strong>Todas las jeringas y bolsas de infusión deben estar etiquetadas incluso si se preparan para uso inmediato. Un campo sin etiqueta es un riesgo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 4: ERRORES Y PREVENCIÓN ─── -->
+  <div class="slide" id="slide-3">
+    <div class="section-tag">Módulo 3</div>
+    <h2 class="section-title">Tipos de Error y Prevención</h2>
+    <p class="section-sub">Comprender la taxonomía de errores permite diseñar barreras en el sistema, no solo culpar al individuo.</p>
+    <div class="two-col">
+      <div>
+        <div class="accordion" id="acc1">
+          <div class="acc-item open">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>📋 Error de prescripción</span><div class="acc-arrow">▼</div></div>
+            <div class="acc-body"><div class="acc-body-inner">Ocurre cuando el médico ordena el medicamento incorrecto, dosis inadecuada o vía inapropiada. <br><br>Prevención: sistemas de prescripción electrónica con alertas, revisión farmacéutica de órdenes, y comunicación enfermera-médico activa (SBAR).</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>💊 Error de dispensación</span><div class="acc-arrow">▼</div></div>
+            <div class="acc-body"><div class="acc-body-inner">El medicamento equivocado llega al piso de hospitalización. Puede deberse a confusión LASA, almacenamiento inadecuado o procesos manuales en farmacia.<br><br>Prevención: código de barras, sistemas de dispensación automatizados, doble revisión en farmacia.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>💉 Error de administración</span><div class="acc-arrow">▼</div></div>
+            <div class="acc-body"><div class="acc-body-inner">Es el más frecuente en el personal de enfermería. Incluye errores de: dosis, paciente, vía, hora, velocidad de infusión.<br><br>Prevención: aplicar los 10 correctos, minimizar interrupciones durante la preparación, usar doble verificación en alto riesgo.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>📊 Error de monitoreo</span><div class="acc-arrow">▼</div></div>
+            <div class="acc-body"><div class="acc-body-inner">No detectar una respuesta adversa o no ajustar la dosis según la respuesta clínica (ej: no controlar glucemia tras insulina, no monitorear INR con warfarina).<br><br>Prevención: protocolos de monitoreo estandarizados, registro sistemático de parámetros.</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="steps">
+          <p style="font-size:.8rem; color:#ffffff; text-transform:uppercase; letter-spacing:.1em; font-weight:600; margin-bottom:.5rem;">Cultura de seguridad: qué hacer ante un error</p>
+          <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Actuar primero por el paciente</strong><span>Evalúa el daño real o potencial, notifica al médico y proporciona cuidado inmediato</span></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Reportar sin demora</strong><span>Usa el sistema institucional de reporte de eventos adversos. El reporte NO es castigo, es mejora</span></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Documentar con objetividad</strong><span>Describe hechos, no interpretaciones. Incluye hora, medicamento, dosis real administrada</span></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Análisis de causa raíz</strong><span>El equipo identifica fallas del sistema, no solo del individuo. Herramienta: Ishikawa / 5 Porqués</span></div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-body"><strong>Comunicar al paciente / familia</strong><span>Principio de divulgación: el paciente tiene derecho a saber cuando un error lo afectó</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 5: VÍAS Y TÉCNICA ─── -->
+  <div class="slide" id="slide-4">
+    <div class="section-tag">Módulo 4</div>
+    <h2 class="section-title">Vías de Administración y Técnica</h2>
+    <p class="section-sub">La vía determina la velocidad de inicio, la biodisponibilidad y el perfil de seguridad. Elegir la vía incorrecta puede ser tan grave como elegir el medicamento incorrecto.</p>
+    <div class="scroll-area">
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-icon">🔵</div>
+          <h3>Intravenosa (IV)</h3>
+          <p>Inicio inmediato. 100% biodisponibilidad. Mayor riesgo: velocidad de infusión, compatibilidad, flebitis. Cambiar apósito cada 72-96 h.</p>
+          <div style="margin-top:.8rem"><span class="pill pill-rose">Alto riesgo</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon">💛</div>
+          <h3>Intramuscular (IM)</h3>
+          <p>Absorción en 10-30 min. Sitios: deltoides, vasto lateral, dorsoglúteo. Máx. 3 ml por sitio. Verificar aspirar antes (excepto vacunas).</p>
+          <div style="margin-top:.8rem"><span class="pill pill-amber">Moderado</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🟢</div>
+          <h3>Subcutánea (SC)</h3>
+          <p>Insulinas, heparinas de bajo peso molecular. Rotar sitios. Ángulo 45-90° según tejido adiposo. Volumen máx. 1 ml.</p>
+          <div style="margin-top:.8rem"><span class="pill pill-teal">Bajo riesgo</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🟡</div>
+          <h3>Oral (VO)</h3>
+          <p>Más segura cuando es posible. Consideraciones: deglución, ayuno requerido, interacciones con alimentos, formas de liberación controlada (no triturar).</p>
+          <div style="margin-top:.8rem"><span class="pill pill-teal">Bajo riesgo</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🫁</div>
+          <h3>Inhalada / Nebulizada</h3>
+          <p>Broncodilatadores, corticoides inhalados. Técnica de inhalación crítica para eficacia. Enjuague oral con corticoides para prevenir candidiasis.</p>
+          <div style="margin-top:.8rem"><span class="pill pill-teal">Bajo riesgo</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧴</div>
+          <h3>Tópica / Transdérmica</h3>
+          <p>Parches (fentanilo, nitroglicerina): rotar sitios, registrar fecha/hora, retirar el anterior. Efecto sistémico real pese a aplicación local.</p>
+          <div style="margin-top:.8rem"><span class="pill pill-amber">Moderado</span></div>
+        </div>
+      </div>
+      <div style="background:rgba(0,180,166,0.06); border:1px solid var(--border); border-radius:14px; padding:1.2rem 1.5rem; margin-top:.5rem">
+        <p style="font-size:.82rem; color:var(--teal); font-weight:700; margin-bottom:.5rem">⚠️ NUNCA administrar por vía equivocada</p>
+        <p style="font-size:.85rem; color:#ffffff; line-height:1.65">La administración de medicamentos epidurales por vía IV (o viceversa) ha causado muertes. Los conectores diferenciados por colores (sistema NRFit) buscan eliminar este riesgo. Verificar siempre el tipo de catéter antes de conectar.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 6: RECURSOS Y LINKS ─── -->
+  <div class="slide" id="slide-5">
+    <div class="section-tag">Recursos</div>
+    <h2 class="section-title">Fuentes y Recursos Clave</h2>
+    <p class="section-sub">Accede a guías internacionales, herramientas de cálculo y plataformas de formación continua en seguridad de medicamentos.</p>
+    <div class="resources-grid">
+      <a class="resource-card" href="https://www.who.int/initiatives/medication-without-harm" target="_blank">
+        <div class="resource-icon res-who">🌍</div>
+        <div class="resource-info">
+          <h4>OMS — Medication Without Harm</h4>
+          <p>Iniciativa global para reducir daño grave relacionado con medicamentos en un 50%. Guías y herramientas descargables.</p>
+          <span class="resource-tag">OMS · Gratuito</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.ismp.org/resources/high-alert-medications" target="_blank">
+        <div class="resource-icon res-ismp">⚠️</div>
+        <div class="resource-info">
+          <h4>ISMP — Medicamentos de Alto Riesgo</h4>
+          <p>Lista actualizada de medicamentos de alto riesgo en entornos hospitalarios y ambulatorios. Referencia mundial.</p>
+          <span class="resource-tag">ISMP · Gratuito</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.jointcommission.org/resources/patient-safety-topics/medication-safety/" target="_blank">
+        <div class="resource-icon res-joint">🏛️</div>
+        <div class="resource-info">
+          <h4>Joint Commission — Medication Safety</h4>
+          <p>Estándares de acreditación, alertas de seguridad (Sentinel Event) y metas nacionales de seguridad del paciente.</p>
+          <span class="resource-tag">Joint Commission</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.paho.org/es/temas/seguridad-paciente" target="_blank">
+        <div class="resource-icon res-paho">🌎</div>
+        <div class="resource-info">
+          <h4>OPS/PAHO — Seguridad del Paciente</h4>
+          <p>Recursos en español para América Latina. Adaptaciones regionales de directrices OMS. Muy relevante para Colombia.</p>
+          <span class="resource-tag">OPS · Español</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.ncbi.nlm.nih.gov/books/NBK519025/" target="_blank">
+        <div class="resource-icon res-meds">📖</div>
+        <div class="resource-info">
+          <h4>NCBI — Medication Errors (StatPearls)</h4>
+          <p>Revisión actualizada de tipos de errores, epidemiología, factores contribuyentes y estrategias de prevención basadas en evidencia.</p>
+          <span class="resource-tag">PubMed · Evidencia</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.invima.gov.co/vigilancia-y-control/farmacovigilancia" target="_blank">
+        <div class="resource-icon res-minsa">🇨🇴</div>
+        <div class="resource-info">
+          <h4>INVIMA — Farmacovigilancia Colombia</h4>
+          <p>Reporte de eventos adversos, alertas sanitarias y consulta de registros sanitarios vigentes en Colombia.</p>
+          <span class="resource-tag">Colombia · INVIMA</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://online.epocrates.com/" target="_blank">
+        <div class="resource-icon res-meds">💊</div>
+        <div class="resource-info">
+          <h4>Epocrates — Referencia Clínica</h4>
+          <p>Consulta de dosis, interacciones, contraindicaciones y ajuste renal/hepático. App disponible para móvil.</p>
+          <span class="resource-tag">App · Freemium</span>
+        </div>
+      </a>
+      <a class="resource-card" href="https://www.drugs.com/drug_interactions.html" target="_blank">
+        <div class="resource-icon res-ismp">🔄</div>
+        <div class="resource-info">
+          <h4>Drugs.com — Interacciones</h4>
+          <p>Verificador de interacciones medicamentosas online. Gratuito. Permite ingresar múltiples medicamentos simultáneamente.</p>
+          <span class="resource-tag">Gratuito · Online</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 7: QUIZ ─── -->
+  <div class="slide" id="slide-6">
+    <div class="section-tag">Actividad Lúdica</div>
+    <h2 class="section-title">🎮 Quiz Interactivo</h2>
+    <p class="section-sub">Pon a prueba tus conocimientos sobre administración segura de medicamentos. 8 preguntas · Respuesta inmediata · Retroalimentación educativa.</p>
+
+    <div id="quiz-section">
+      <div class="quiz-progress">
+        <div class="quiz-bar-bg"><div class="quiz-bar-fill" id="quizBar" style="width:0%"></div></div>
+        <div class="quiz-count" id="quizCount">0 / 8</div>
+      </div>
+
+      <div id="quizContainer"></div>
+
+      <div class="quiz-nav">
+        <div id="quizScore" style="font-size:.85rem; color:#ffffff"></div>
+        <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Siguiente →</button>
+      </div>
+
+      <div id="quiz-results">
+        <div class="result-emoji" id="resultEmoji"></div>
+        <div class="result-stars" id="resultStars"></div>
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-label">puntos obtenidos</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <button class="btn-primary" onclick="restartQuiz()">🔄 Reiniciar Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 8: MOTIVACIONAL ─── -->
+  <div class="slide" id="slide-7">
+    <div class="hero" style="gap:0">
+      <div style="font-size:3.5rem; margin-bottom:1.5rem; animation: fadeSlide .6s ease">🌟</div>
+      <div class="hero-badge">Para ti, que cuidas</div>
+      <h1 style="font-size:clamp(1.8rem,5vw,3.8rem); max-width:700px; text-align:center; line-height:1.15; margin-bottom:1.5rem">
+        Cada verificación que haces<br>es una <em>vida que proteges</em>
+      </h1>
+      <p style="font-size:1.1rem; color:#ffffff; max-width:580px; text-align:center; line-height:1.75; margin-bottom:2.5rem">
+        La seguridad no es un trámite burocrático — es el acto más profundo de cuidado que existe. 
+        Cuando confirmas el medicamento correcto para el paciente correcto, 
+        estás ejerciendo la enfermería en su expresión más noble: 
+        <strong style="color:var(--white)">ciencia al servicio de la dignidad humana.</strong>
+      </p>
+      <div style="display:flex; gap:1.5rem; flex-wrap:wrap; justify-content:center; margin-bottom:3rem">
+        <div style="text-align:center; background:rgba(0,180,166,0.08); border:1px solid var(--border); border-radius:16px; padding:1.2rem 1.8rem;">
+          <div style="font-size:1.8rem; margin-bottom:.4rem">🛡️</div>
+          <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; color:var(--teal)">Protege</div>
+          <div style="font-size:.78rem; color:#ffffff; margin-top:.2rem">al paciente</div>
+        </div>
+        <div style="text-align:center; background:rgba(245,166,35,0.08); border:1px solid rgba(245,166,35,0.2); border-radius:16px; padding:1.2rem 1.8rem;">
+          <div style="font-size:1.8rem; margin-bottom:.4rem">💡</div>
+          <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; color:var(--amber)">Aprende</div>
+          <div style="font-size:.78rem; color:#ffffff; margin-top:.2rem">continuamente</div>
+        </div>
+        <div style="text-align:center; background:rgba(232,68,90,0.08); border:1px solid rgba(232,68,90,0.2); border-radius:16px; padding:1.2rem 1.8rem;">
+          <div style="font-size:1.8rem; margin-bottom:.4rem">❤️</div>
+          <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; color:var(--rose)">Cuida</div>
+          <div style="font-size:.78rem; color:#ffffff; margin-top:.2rem">con pasión</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:2rem; text-align:center">
+        <p style="font-size:.82rem; color:#ffffff; margin-bottom:.3rem">Elaborado por</p>
+        <p style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:var(--teal)">Angie Dayana Fuentes Varón</p>
+        <p style="font-size:.8rem; color:#ffffff; margin-top:.3rem">Enfermera · UCI · Maestría en Fisiología Traslacional · 2025</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end slides-wrapper -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-btn" id="prevBtn" onclick="prevSlide()" disabled>← Anterior</button>
+  <div class="slide-indicator" id="slideIndicator">1 / 8</div>
+  <button class="bnav-btn next-btn" id="nextSlide" onclick="nextSlide()">Siguiente →</button>
+</div>
+
+<script>
+// ─── SLIDES ───
+const totalSlides = 8;
+let currentSlide = 0;
+
+function buildDots() {
+  const c = document.getElementById('navDots');
+  for (let i = 0; i < totalSlides; i++) {
+    const b = document.createElement('button');
+    b.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    b.onclick = () => goSlide(i);
+    c.appendChild(b);
+  }
+}
+
+function goSlide(n) {
+  document.getElementById('slide-' + currentSlide).classList.remove('active');
+  document.querySelectorAll('.nav-dot')[currentSlide].classList.remove('active');
+  currentSlide = n;
+  document.getElementById('slide-' + currentSlide).classList.add('active');
+  document.querySelectorAll('.nav-dot')[currentSlide].classList.add('active');
+  document.getElementById('prevBtn').disabled = currentSlide === 0;
+  document.getElementById('nextSlide').disabled = currentSlide === totalSlides - 1;
+  document.getElementById('slideIndicator').textContent = (currentSlide + 1) + ' / 8';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextSlide() { if (currentSlide < totalSlides - 1) goSlide(currentSlide + 1); }
+function prevSlide() { if (currentSlide > 0) goSlide(currentSlide - 1); }
+
+// ─── ACCORDION ───
+function toggleAcc(header) {
+  const item = header.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.acc-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// ─── QUIZ ───
+const questions = [
+  {
+    q: "Un paciente llega a tu turno. ¿Cuántos identificadores debes usar para verificar que es el paciente correcto?",
+    opts: ["Solo el nombre completo", "Al menos dos: nombre + fecha de nacimiento o N° de historia", "Tres: nombre, diagnóstico y cama", "Con el número de cama es suficiente"],
+    correct: 1,
+    fb_c: "✅ Correcto. La OMS y Joint Commission exigen mínimo dos identificadores independientes. El número de habitación NO es un identificador válido porque puede cambiar.",
+    fb_w: "❌ Los estándares internacionales (OMS, Joint Commission) requieren al menos dos identificadores que no incluyan el número de cama, como nombre completo + fecha de nacimiento o número de historia clínica."
+  },
+  {
+    q: "¿Por qué NUNCA se debe abreviar 'Unidades Internacionales' como 'U' en la prescripción de insulina?",
+    opts: ["Porque 'U' puede confundirse con el número 0 y multiplicar la dosis por 10", "Porque la nomenclatura correcta es 'ml'", "Porque solo aplica para insulina rápida", "No importa, es solo por costumbre"],
+    correct: 0,
+    fb_c: "✅ Exacto. La 'U' manuscrita puede leerse como un '0', convirtiendo 10U en 100U — un error que ha causado hipoglucemias graves y muertes. Siempre escribir 'Unidades' completo.",
+    fb_w: "❌ La 'U' puede confundirse con el número '0' en escritura a mano, cambiando drásticamente la dosis (ej: 10U → 100U). Este es uno de los errores de medicación más documentados a nivel mundial."
+  },
+  {
+    q: "Al preparar una infusión de KCl IV, ¿cuál es la acción más importante?",
+    opts: ["Agitarlo bien antes de infundir", "Nunca administrar concentrado directo; siempre diluir y controlar la velocidad", "Verificar que el paciente esté en ayunas", "Administrarlo rápido para evitar flebitis"],
+    correct: 1,
+    fb_c: "✅ Correcto. El KCl concentrado IV administrado en bolo directo puede causar paro cardíaco inmediato. Siempre debe diluirse (máx. 40 mEq/L en vía periférica) y controlarse la velocidad de infusión.",
+    fb_w: "❌ El potasio (KCl) concentrado IV NUNCA debe administrarse directo. Es uno de los medicamentos de mayor riesgo. Debe diluirse adecuadamente y monitorizarse la velocidad de infusión y el ECG."
+  },
+  {
+    q: "¿Cuándo se debe documentar la administración de un medicamento en la historia clínica?",
+    opts: ["Antes de administrarlo, para ahorrar tiempo", "Inmediatamente después de administrarlo", "Al final del turno", "Cuando lo pida el médico"],
+    correct: 1,
+    fb_c: "✅ Correcto. Documentar ANTES de administrar es un error grave que puede llevar a doble dosificación si otro profesional lo administra también. El registro debe hacerse inmediatamente después.",
+    fb_w: "❌ El registro DESPUÉS de administrar es el estándar. Documentar antes puede causar que otro profesional administre el mismo medicamento (doble dosis), y si hay una emergencia antes de administrar, el registro sería incorrecto."
+  },
+  {
+    q: "¿Qué significa la doble verificación INDEPENDIENTE en medicamentos de alto riesgo?",
+    opts: ["Dos enfermeras revisan juntas el mismo medicamento al mismo tiempo", "Cada enfermera verifica por separado sin conocer primero la respuesta de la otra", "El médico revisa lo que preparó la enfermera", "La farmacia revisa y la enfermera confirma"],
+    correct: 1,
+    fb_c: "✅ Exacto. La verificación INDEPENDIENTE implica que la segunda persona no conoce el resultado de la primera verificación antes de hacer la suya. Si saben la respuesta de antemano, se pierde el efecto de barrera.",
+    fb_w: "❌ 'Independiente' es la clave. Si las dos enfermeras revisan juntas o la segunda ya sabe el resultado de la primera, se pierde el efecto protector. Cada una debe calcular y verificar por separado."
+  },
+  {
+    q: "Un paciente recibe warfarina. ¿Cuál es el parámetro que debes monitorear?",
+    opts: ["Hemograma completo", "INR (Razón Normalizada Internacional)", "Creatinina sérica", "Glucemia en ayunas"],
+    correct: 1,
+    fb_c: "✅ Correcto. El INR es el parámetro estándar para monitorear la terapia con warfarina. El rango terapéutico usual es 2-3 (puede variar según indicación). Valores fuera de rango indican riesgo de sangrado o trombosis.",
+    fb_w: "❌ La warfarina se monitorea con el INR (International Normalized Ratio), que evalúa la vía extrínseca de la coagulación. El aPTT se usa para heparina no fraccionada."
+  },
+  {
+    q: "Encuentras una jeringa sin etiquetar en la UCI preparada por tu colega que salió urgente. ¿Qué haces?",
+    opts: ["La administras si el color del líquido parece correcto", "La desecharla y preparar una nueva etiquetada", "Preguntas al paciente qué medicamento es", "La guardas en el refrigerador hasta que vuelva tu colega"],
+    correct: 1,
+    fb_c: "✅ Decisión correcta y segura. Una jeringa sin etiquetar NUNCA debe administrarse. El riesgo de confusión es alto. La única acción segura es desecharla y preparar una nueva correctamente etiquetada.",
+    fb_w: "❌ Nunca administres una jeringa sin etiquetar. No hay forma segura de identificar el contenido, concentración o si aún está en condiciones óptimas. Desecharla y preparar una nueva es la única acción segura."
+  },
+  {
+    q: "¿Qué principio ético obliga a informar al paciente cuando un error de medicación le causó daño?",
+    opts: ["Principio de beneficencia", "Principio de no maleficencia", "Principio de divulgación / honestidad", "Principio de justicia distributiva"],
+    correct: 2,
+    fb_c: "✅ Correcto. El principio de divulgación (disclosure) establece que el paciente tiene derecho a saber cuando un error lo afectó. Es parte de la cultura de seguridad centrada en el paciente y de la ética profesional de enfermería.",
+    fb_w: "❌ El principio que aplica aquí es el de divulgación u honestidad: los pacientes tienen derecho a ser informados sobre los errores que los afectan. Ocultarlos viola la confianza terapéutica y puede ser considerado negligencia."
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function buildQuestion() {
+  if (currentQ >= questions.length) { showResults(); return; }
+  answered = false;
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('quizScore').textContent = 'Puntos: ' + score + ' / ' + (currentQ);
+
+  const pct = (currentQ / questions.length) * 100;
+  document.getElementById('quizBar').style.width = pct + '%';
+  document.getElementById('quizCount').textContent = currentQ + ' / ' + questions.length;
+
+  const q = questions[currentQ];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  let html = `<div class="question-card">
+    <div class="q-number">Pregunta ${currentQ + 1} de ${questions.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">`;
+  q.opts.forEach((opt, i) => {
+    html += `<button class="option-btn" onclick="selectOption(${i})" id="opt-${i}">
+      <div class="option-letter">${letters[i]}</div>
+      <span>${opt}</span>
+    </button>`;
+  });
+  html += `</div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>`;
+  document.getElementById('quizContainer').innerHTML = html;
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const fb = document.getElementById('feedbackBox');
+  const letters = ['A', 'B', 'C', 'D'];
+
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  const selectedBtn = document.getElementById('opt-' + idx);
+  const correctBtn = document.getElementById('opt-' + q.correct);
+
+  if (idx === q.correct) {
+    score++;
+    selectedBtn.classList.add('correct');
+    fb.className = 'feedback-box correct-fb';
+    fb.innerHTML = '<div class="feedback-title">✅ ¡Correcto!</div>' + q.fb_c;
+  } else {
+    selectedBtn.classList.add('wrong');
+    correctBtn.classList.add('correct');
+    fb.className = 'feedback-box wrong-fb';
+    fb.innerHTML = '<div class="feedback-title">❌ No exactamente</div>' + q.fb_w;
+  }
+
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+  document.getElementById('quizScore').textContent = 'Puntos: ' + score + ' / ' + (currentQ + 1);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) { showResults(); return; }
+  buildQuestion();
+}
+
+function showResults() {
+  document.getElementById('quizContainer').style.display = 'none';
+  document.querySelector('.quiz-nav').style.display = 'none';
+  document.getElementById('quizBar').style.width = '100%';
+  document.getElementById('quizCount').textContent = questions.length + ' / ' + questions.length;
+
+  const pct = Math.round((score / questions.length) * 100);
+  let emoji, stars, msg;
+  if (pct >= 87) { emoji = '🏆'; stars = '⭐⭐⭐⭐⭐'; msg = '¡Excelente! Dominas los principios de administración segura de medicamentos. Tu conocimiento es una barrera de protección para tus pacientes.'; }
+  else if (pct >= 62) { emoji = '🎯'; stars = '⭐⭐⭐⭐'; msg = 'Buen trabajo. Tienes una base sólida. Repasa los temas donde tuviste dificultades, especialmente medicamentos de alto riesgo.'; }
+  else if (pct >= 37) { emoji = '📚'; stars = '⭐⭐⭐'; msg = 'Vas bien encaminada. Te recomendamos revisar los módulos 2 y 3 sobre alto riesgo y tipos de error antes de continuar.'; }
+  else { emoji = '💪'; stars = '⭐⭐'; msg = 'La seguridad de medicamentos es fundamental. Revisa cada módulo con calma y vuelve a intentarlo. ¡El aprendizaje es continuo!'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultStars').textContent = stars;
+  document.getElementById('resultScore').textContent = score + ' / ' + questions.length;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('quiz-results').style.display = 'block';
+}
+
+function restartQuiz() {
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quizContainer').style.display = 'block';
+  document.querySelector('.quiz-nav').style.display = 'flex';
+  buildQuestion();
+}
+
+// ─── INIT ───
+buildDots();
+buildQuestion();
+</script>
+</body>
+</html>
